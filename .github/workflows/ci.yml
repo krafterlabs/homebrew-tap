@@ -27,5 +27,13 @@ jobs:
       - run: brew style "$TAP"
       - run: brew readall --os=all --arch=all "$TAP"
       - run: brew audit --tap="$TAP"
-      - run: brew install "$TAP/acp"
-      - run: brew test "$TAP/acp"
+      - name: Install and test every formula for this system
+        run: |
+          skip=':linux'
+          [ "$RUNNER_OS" = Linux ] && skip=':macos'
+          for file in Formula/*.rb; do
+            grep -q "depends_on $skip" "$file" && continue
+            formula="$TAP/$(basename "$file" .rb)"
+            brew install "$formula"
+            brew test "$formula"
+          done

@@ -39,9 +39,11 @@ Homebrew does not watch the source repositories, so each release needs a change 
 scripts/bump.sh Formula/acp.rb 1.2.3
 ```
 
-For 0x-excali run it for both `Casks/0x-excali.rb` and `Formula/ox-excali.rb`, then open a pull request. CI runs `brew style`, `readall` and `audit`, then installs and tests `acp`.
+For 0x-excali run it for both `Casks/0x-excali.rb` and `Formula/ox-excali.rb`, then open a pull request. CI runs `brew style`, `readall` and `audit`, then installs and tests every formula the runner supports.
 
 ## Add a package
+
+Add the file and a row to the Packages table. CI picks it up by itself.
 
 - A command-line tool goes in `Formula/<name>.rb`, a macOS app in `Casks/<name>.rb`.
 - Give it `desc`, `homepage`, `license` (formulae), `livecheck` and, for formulae, a `test` that runs the program.
