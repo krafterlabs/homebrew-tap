@@ -3,11 +3,15 @@
 # Usage: scripts/bump.sh <file.rb> <version>   (needs gh, signed in)
 set -euo pipefail
 
-[[ $# -eq 2 ]] || { echo "Usage: $0 <file.rb> <version>" >&2; exit 1; }
+[[ $# -eq 2 ]] || {
+  echo "Usage: $0 <file.rb> <version>" >&2; exit 1
+}
 file=$1 version=${2#v}
 
 repo=$(sed -n 's|.*url "https://github.com/\([^/]*/[^/]*\)/releases/download/.*|\1|p' "${file}" | head -n 1)
-[[ -n ${repo} ]] || { echo "ERROR: no GitHub release url in ${file}" >&2; exit 1; }
+[[ -n ${repo} ]] || {
+  echo "ERROR: no GitHub release url in ${file}" >&2; exit 1
+}
 
 assets=$(gh api "repos/${repo}/releases/tags/v${version}" --jq '.assets[] | "\(.name) \(.digest)"')
 tmp=$(mktemp)
@@ -34,5 +38,5 @@ awk -v version="${version}" -v assets="${assets}" '
     if (failed) exit 1
     for (i = 1; i <= NR; i++) print out[i]
   }
-' "${file}" > "${tmp}"
-cat "${tmp}" > "${file}"
+' "${file}" >"${tmp}"
+cat "${tmp}" >"${file}"
