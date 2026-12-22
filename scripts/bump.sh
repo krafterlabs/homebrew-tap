@@ -24,6 +24,7 @@ awk -v version="${version}" -v assets="${assets}" '
   }
   /^ *version "/ { sub(/"[^"]*"/, "\"" version "\"") }
   /^ *url "/ {
+    if ($0 !~ /#\{version\}/) gsub(/[0-9]+\.[0-9]+\.[0-9]+/, version)
     name = $0
     gsub(/#\{version\}/, version, name)
     sub(/"[^"]*$/, "", name)

@@ -4,7 +4,8 @@
 class OxExcali < Formula
   desc "Create, organize, and version your drawings with GitHub sync"
   homepage "https://github.com/krafterlabs/0x-excali"
-  version "1.0.4"
+  url "https://github.com/krafterlabs/0x-excali/releases/download/v1.0.4/0x-excali-production-linux-amd64-v1.0.4.tar.gz"
+  sha256 "e3e46bc0806add99ead1d56250cb37001d7bc7c32100ae4e2b31131d941f0949"
   license "MIT"
 
   livecheck do
@@ -14,13 +15,6 @@ class OxExcali < Formula
 
   depends_on arch: :x86_64
   depends_on :linux
-
-  on_linux do
-    on_intel do
-      url "https://github.com/krafterlabs/0x-excali/releases/download/v#{version}/0x-excali-production-linux-amd64-v#{version}.tar.gz"
-      sha256 "e3e46bc0806add99ead1d56250cb37001d7bc7c32100ae4e2b31131d941f0949"
-    end
-  end
 
   def install
     bin.install "0x-excali"
