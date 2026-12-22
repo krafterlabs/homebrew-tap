@@ -23,6 +23,7 @@ jobs:
           [ -x "$(command -v brew)" ] || eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           dirname "$(command -v brew)" >> "$GITHUB_PATH"
           brew tap "$TAP" "$GITHUB_WORKSPACE"
+          brew trust "$TAP"
       - run: brew style "$TAP"
       - run: brew readall --os=all --arch=all "$TAP"
       - run: brew audit --tap="$TAP"

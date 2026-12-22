@@ -2,7 +2,10 @@
 
 ```bash
 brew tap krafterlabs/tap
+brew trust krafterlabs/tap
 ```
+
+Homebrew ignores packages from a third-party tap until you trust it.
 
 ## Packages
 
