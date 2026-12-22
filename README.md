@@ -1,92 +1,45 @@
-# krafterlabs/homebrew-tap
-
-Homebrew tap for krafterlabs tools.
+# Krafter Labs Homebrew tap
 
 ```bash
 brew tap krafterlabs/tap
-brew install --cask 0x-excali   # macOS
-brew install ox-excali          # Linux amd64
 ```
 
-This repo is **public** — no token is required to tap or install.
+## Packages
 
-## Available packages
+| Package | Install | Platforms |
+|---|---|---|
+| [ACP](https://github.com/krafterlabs/agent-control-plane) | `brew install krafterlabs/tap/acp` | macOS and Linux, Intel and ARM |
+| 0x-excali | `brew install --cask krafterlabs/tap/0x-excali` | macOS |
+| 0x-excali | `brew install krafterlabs/tap/ox-excali` | Linux, Intel |
 
-| Install | Platform | Notes |
-|---------|----------|-------|
-| `brew install --cask 0x-excali` | macOS | Universal DMG |
-| `brew install ox-excali` | Linux amd64 | Needs WebKitGTK (`libwebkit2gtk-4.1-0`). Linux arm64 not supported yet. |
+The Linux formula is called `ox-excali` because `0x-excali` is not a valid Ruby class name.
 
-## How releases work
+This tap and the 0x-excali releases are private today, so only people with access can tap it or download 0x-excali.
 
-**Yes — a new [0x-excali](https://github.com/krafterlabs/0x-excali) GitHub Release requires a change in this tap.**
-
-Homebrew does not watch the upstream repo. Version and `sha256` are pinned in Ruby files here. Until someone updates and pushes this tap, `brew upgrade` keeps the old version.
-
-```
-0x-excali publishes Release vX.Y.Z  (DMG + linux tar.gz)
-        │
-        ▼
-Maintainer updates THIS repo (version + sha256), pushes to main
-        │
-        ▼
-Users:  brew update && brew upgrade --cask 0x-excali   # or: brew upgrade ox-excali
-```
-
-### End users
-
-1. Wait until this tap is updated for the new version (check recent commits on `main`).
-2. Then:
+## Upgrade and remove
 
 ```bash
 brew update
-brew upgrade --cask 0x-excali   # macOS
-brew upgrade ox-excali          # Linux amd64
+brew upgrade
 ```
-
-If you upgrade before the tap bumps, you may see a **SHA256 mismatch** — that means the tap is still on the previous release. Wait for the tap update (or ping maintainers).
-
-### Maintainers — bump after an upstream release
-
-Asset names (must match the GitHub Release files):
-
-- macOS: `0x-excali-production-macOS-universal-vX.Y.Z.dmg`
-- Linux: `0x-excali-production-linux-amd64-vX.Y.Z.tar.gz`
-
-1. Compute checksums (needs `curl`, `jq`, `shasum`):
 
 ```bash
-# Option A — GitHub API (needs HOMEBREW_GITHUB_API_TOKEN or GITHUB_TOKEN)
-./scripts/compute-sha256.sh krafterlabs 0x-excali vX.Y.Z \
-  0x-excali-production-macOS-universal-vX.Y.Z.dmg
-./scripts/compute-sha256.sh krafterlabs 0x-excali vX.Y.Z \
-  0x-excali-production-linux-amd64-vX.Y.Z.tar.gz
-
-# Option B — public download (no token)
-curl -fsSL -o /tmp/dmg "https://github.com/krafterlabs/0x-excali/releases/download/vX.Y.Z/0x-excali-production-macOS-universal-vX.Y.Z.dmg"
-shasum -a 256 /tmp/dmg
-curl -fsSL -o /tmp/tgz "https://github.com/krafterlabs/0x-excali/releases/download/vX.Y.Z/0x-excali-production-linux-amd64-vX.Y.Z.tar.gz"
-shasum -a 256 /tmp/tgz
+brew uninstall acp
+brew untap krafterlabs/tap
 ```
 
-2. Edit:
+## Publish a new release
 
-| File | What to change |
-|------|----------------|
-| `Casks/0x-excali.rb` | `version` and top-level `sha256` |
-| `Formula/ox-excali.rb` | `version` and the `sha256` inside the `on_intel` block |
-
-3. Commit, push to `main`. Users can then `brew update && brew upgrade …`.
-
-`desc` must stay under 80 characters. Do not use `bottle :unneeded`.
-
-## Troubleshooting
-
-**Old tap name / Repository not found** — if you previously tapped `krafterlabs/homebrew`:
+Homebrew does not watch the source repositories, so each release needs a change here.
 
 ```bash
-brew untap krafterlabs/homebrew 2>/dev/null || true
-brew tap krafterlabs/tap
+scripts/bump.sh Formula/acp.rb 1.2.3
 ```
 
-**`SHA256 mismatch`** — tap not updated for the latest upstream release yet (see [How releases work](#how-releases-work)).
+For 0x-excali run it for both `Casks/0x-excali.rb` and `Formula/ox-excali.rb`, then open a pull request. CI runs `brew style`, `readall` and `audit`, then installs and tests `acp`.
+
+## Add a package
+
+- A command-line tool goes in `Formula/<name>.rb`, a macOS app in `Casks/<name>.rb`.
+- Give it `desc`, `homepage`, `license` (formulae), `livecheck` and, for formulae, a `test` that runs the program.
+- Follow the [Formula Cookbook](https://docs.brew.sh/Formula-Cookbook) and [Cask Cookbook](https://docs.brew.sh/Cask-Cookbook).

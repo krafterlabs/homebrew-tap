@@ -9,6 +9,11 @@ cask "0x-excali" do
   desc "Create, organize, and version your drawings with GitHub sync"
   homepage "https://github.com/krafterlabs/0x-excali"
 
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
   app "0x-excali.app"
 
   zap trash: [
