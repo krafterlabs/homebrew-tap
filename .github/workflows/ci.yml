@@ -33,6 +33,11 @@ jobs:
           [ "$RUNNER_OS" = Linux ] && skip=':macos'
           for file in Formula/*.rb; do
             grep -q "depends_on $skip" "$file" && continue
+            url=$(sed -n 's/^ *url "\(https[^"]*\)".*/\1/p' "$file" | head -n 1)
+            if [ "$(curl -sIL -o /dev/null -w '%{http_code}' "$url")" = 404 ]; then
+              echo "::warning file=$file::Not tested: its download is not public ($url)"
+              continue
+            fi
             formula="$TAP/$(basename "$file" .rb)"
             brew install "$formula"
             brew test "$formula"
