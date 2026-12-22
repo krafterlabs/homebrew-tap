@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      TAP: krafterlabs/tap
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tap this checkout
+        run: |
+          [ -x "$(command -v brew)" ] || eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          dirname "$(command -v brew)" >> "$GITHUB_PATH"
+          brew tap "$TAP" "$GITHUB_WORKSPACE"
+          brew trust "$TAP"
+      - run: brew style "$TAP"
+      - run: brew readall --os=all --arch=all "$TAP"
+      - run: brew audit --tap="$TAP"
+      - name: Install and test every formula for this system
+        run: |
+          skip=':linux'
+          [ "$RUNNER_OS" = Linux ] && skip=':macos'
+          for file in Formula/*.rb; do
+            grep -q "depends_on $skip" "$file" && continue
+            url=$(sed -n 's/^ *url "\(https[^"]*\)".*/\1/p' "$file" | head -n 1)
+            if [ "$(curl -sIL -o /dev/null -w '%{http_code}' "$url")" = 404 ]; then
+              echo "::warning file=$file::Not tested: its download is not public ($url)"
+              continue
+            fi
+            formula="$TAP/$(basename "$file" .rb)"
+            brew install "$formula"
+            brew test "$formula"
+          done
