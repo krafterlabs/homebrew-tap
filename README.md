@@ -17,7 +17,7 @@ Homebrew ignores packages from a third-party tap until you trust it.
 
 The Linux formula is called `ox-excali` because `0x-excali` is not a valid Ruby class name.
 
-This tap and the 0x-excali releases are private today, so only people with access can tap it or download 0x-excali.
+This tap is public and needs no sign-in. The 0x-excali releases are private today, so only people with access can install 0x-excali.
 
 ## Upgrade and remove
 
