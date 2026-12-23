@@ -14,23 +14,23 @@ class Acp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.23.0/acp_0.23.0_darwin_arm64.tar.gz"
-      sha256 "af43d1aa1f35e04c838aae0e1ffca0245b942bd2c5bbd103ce32b8382b513059"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.24.0/acp_0.24.0_darwin_arm64.tar.gz"
+      sha256 "52d73c5f55c1310d0fb114a3b23e9a83c6b2bae7b17b4d41ee56120b3c930d74"
     end
     on_intel do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.23.0/acp_0.23.0_darwin_amd64.tar.gz"
-      sha256 "73c4895ef6a6943c74341fafd773d4a438eb125b28c7c0ed8050609a80968ddb"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.24.0/acp_0.24.0_darwin_amd64.tar.gz"
+      sha256 "08a473c16531eef7e00ca12930300a2f5cfec06926b665e2ed7e07c5941378f2"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.23.0/acp_0.23.0_linux_arm64.tar.gz"
-      sha256 "f4a0552ba492e7deeba9f37226ff965d84da7f7b1eb68f6c0014b9f8b09340e3"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.24.0/acp_0.24.0_linux_arm64.tar.gz"
+      sha256 "5f207ebcf763ae440a078b4d2a709f12e6e02608be4d936d5a3f862320abcd29"
     end
     on_intel do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.23.0/acp_0.23.0_linux_amd64.tar.gz"
-      sha256 "62284389a294550fd13529bb09ed013fd5040d937979c6909fbfc14fb6c8311a"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.24.0/acp_0.24.0_linux_amd64.tar.gz"
+      sha256 "50ee9ff9612e4a927876c66d66b6aa400f817873c3abbb61bf4d5a812be94dab"
     end
   end
 
@@ -42,9 +42,7 @@ class Acp < Formula
     <<~EOS
       Finish the setup with:
         acp setup -g
-      Upgrade with `brew upgrade acp`, not `acp update`, which would overwrite
-      the file Homebrew manages. In Claude Code, turn off the krafterlabs-core
-      option autoUpdateAcp.
+      Upgrade with `brew upgrade acp` or `acp update`, which uses Homebrew.
     EOS
   end
 
