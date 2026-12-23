@@ -18,6 +18,8 @@ jobs:
       TAP: krafterlabs/tap
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Tap this checkout
         run: |
           [ -x "$(command -v brew)" ] || eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"

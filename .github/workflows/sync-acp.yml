@@ -1,0 +1,54 @@
+name: sync-acp
+
+# Pulls the latest public agent-control-plane release and opens a pull request
+# that updates Formula/acp.rb. Needs only the automatic GITHUB_TOKEN.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync-acp
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Update the formula
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/sync-acp.sh
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- Formula/acp.rb; then
+            exit 0
+          fi
+          version=$(sed -nE 's|.*/releases/download/v([0-9]+\.[0-9]+\.[0-9]+)/.*|\1|p' Formula/acp.rb | head -n 1)
+          branch=acp-$version
+          seen=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq length)
+          if [ "$seen" != 0 ]; then
+            echo "A pull request for $branch already exists."
+            exit 0
+          fi
+          git checkout -q -b "$branch"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "acp $version" Formula/acp.rb
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q --force origin "$branch"
+          body="Point the acp formula at $version. Checksums and build provenance were verified. Close and reopen this pull request to run CI."
+          if ! gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="acp $version" -f head="$branch" -f base=master -f body="$body" >/dev/null; then
+            echo "::error::Branch $branch is pushed, but Actions may not open pull requests here. Open it: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/master...$branch?expand=1"
+            exit 1
+          fi

@@ -33,9 +33,9 @@ brew untap krafterlabs/tap
 
 ## Publish a new release
 
-ACP releases upload their binaries here and open the formula pull request themselves, once the `HOMEBREW_TAP_TOKEN` secret is set in `agent-control-plane`: a fine-grained token limited to this repository, with read and write on Contents and Pull requests. Merge that pull request to publish.
+The `sync-acp` workflow checks the latest [agent-control-plane release](https://github.com/krafterlabs/agent-control-plane/releases/latest) every six hours, verifies checksums and build provenance, and opens a pull request that updates `Formula/acp.rb`. Run it at once from the Actions tab. Close and reopen the pull request to run CI, then merge to publish.
 
-For anything else, each release needs a change here.
+For anything else, each release needs a change here by hand.
 
 ```bash
 scripts/bump.sh Formula/acp.rb 1.2.3
@@ -53,4 +53,4 @@ Add the file and a row to the Packages table. CI picks it up by itself.
 
 ## What may go in this repository
 
-This is the one repository meant to be public. Commit formulae, casks and release binaries only: no tokens, keys, private source or personal email addresses.
+This is the one repository meant to be public. Commit formulae, casks and their scripts only: no tokens, keys, private source or personal email addresses.
