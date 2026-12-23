@@ -13,7 +13,15 @@ repo=$(sed -n 's|.*url "https://github.com/\([^/]*/[^/]*\)/releases/download/.*|
   echo "ERROR: no GitHub release url in ${file}" >&2; exit 1
 }
 
-assets=$(gh api "repos/${repo}/releases/tags/v${version}" --jq '.assets[] | "\(.name) \(.digest)"')
+tag=$(sed -n 's|.*/releases/download/\([^/]*\)/.*|\1|p' "${file}" | head -n 1)
+if [[ ${tag} == *'#{version}'* ]]
+then
+  tag=${tag//'#{version}'/${version}}
+else
+  tag=$(sed -E "s/[0-9]+\.[0-9]+\.[0-9]+/${version}/" <<<"${tag}")
+fi
+
+assets=$(gh api "repos/${repo}/releases/tags/${tag}" --jq '.assets[] | "\(.name) \(.digest)"')
 tmp=$(mktemp)
 trap 'rm -f "${tmp}"' EXIT
 

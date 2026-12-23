@@ -33,7 +33,9 @@ brew untap krafterlabs/tap
 
 ## Publish a new release
 
-Homebrew does not watch the source repositories, so each release needs a change here.
+ACP releases upload their binaries here and open the formula pull request themselves, once the `HOMEBREW_TAP_TOKEN` secret is set in `agent-control-plane`: a fine-grained token limited to this repository, with read and write on Contents and Pull requests. Merge that pull request to publish.
+
+For anything else, each release needs a change here.
 
 ```bash
 scripts/bump.sh Formula/acp.rb 1.2.3
@@ -48,3 +50,7 @@ Add the file and a row to the Packages table. CI picks it up by itself.
 - A command-line tool goes in `Formula/<name>.rb`, a macOS app in `Casks/<name>.rb`.
 - Give it `desc`, `homepage`, `license` (formulae), `livecheck` and, for formulae, a `test` that runs the program.
 - Follow the [Formula Cookbook](https://docs.brew.sh/Formula-Cookbook) and [Cask Cookbook](https://docs.brew.sh/Cask-Cookbook).
+
+## What may go in this repository
+
+This is the one repository meant to be public. Commit formulae, casks and release binaries only: no tokens, keys, private source or personal email addresses.
