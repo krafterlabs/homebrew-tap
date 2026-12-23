@@ -2,7 +2,8 @@
 # The PR title becomes the squash commit title and the body its message.
 set -eu
 
-fail() {
+fail()
+{
   echo "$1" >&2
   exit 1
 }
@@ -12,6 +13,7 @@ printf '%s\n' "$PR_TITLE" | grep -Eq '^(feat|fix|docs|refactor|test|chore|ci|bui
 
 [ "${PR_AUTHOR:-}" = "dependabot[bot]" ] && exit 0
 
-for heading in What Why Impact "Release notes"; do
+for heading in What Why Impact "Release notes"
+do
   printf '%s\n' "${PR_BODY:-}" | tr -d '\r' | grep -qx "## $heading" || fail "PR description is missing '## $heading'"
 done
