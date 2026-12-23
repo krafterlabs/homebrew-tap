@@ -14,7 +14,8 @@ repo=$(sed -n 's|.*url "https://github.com/\([^/]*/[^/]*\)/releases/download/.*|
 }
 
 tag=$(sed -n 's|.*/releases/download/\([^/]*\)/.*|\1|p' "${file}" | head -n 1)
-if [[ ${tag} == *'#{version}'* ]]; then
+if [[ ${tag} == *'#{version}'* ]]
+then
   tag=${tag//'#{version}'/${version}}
 else
   tag=$(sed -E "s/[0-9]+\.[0-9]+\.[0-9]+/${version}/" <<<"${tag}")
