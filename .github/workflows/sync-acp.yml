@@ -1,7 +1,8 @@
 name: sync-acp
 
-# Pulls the latest public agent-control-plane release and opens a pull request
-# that updates Formula/acp.rb. Needs only the automatic GITHUB_TOKEN.
+# Pulls the latest public agent-control-plane release into Formula/acp.rb,
+# installs and tests it, then pushes to master. Needs only the automatic
+# GITHUB_TOKEN. Its pushes start no workflow, so it starts ci itself.
 on:
   schedule:
     - cron: "41 */6 * * *"
@@ -17,38 +18,43 @@ jobs:
   sync:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
+      actions: write
       contents: write
-      pull-requests: write
+    env:
+      TAP: krafterlabs/tap
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Update the formula
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: scripts/sync-acp.sh
-      - name: Open a pull request
+      - name: Update and commit the formula
+        id: update
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          scripts/sync-acp.sh
           if git diff --quiet -- Formula/acp.rb; then
             exit 0
           fi
           version=$(sed -nE 's|.*/releases/download/v([0-9]+\.[0-9]+\.[0-9]+)/.*|\1|p' Formula/acp.rb | head -n 1)
-          branch=acp-$version
-          seen=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq length)
-          if [ "$seen" != 0 ]; then
-            echo "A pull request for $branch already exists."
-            exit 0
-          fi
-          git checkout -q -b "$branch"
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "acp $version" Formula/acp.rb
-          git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q --force origin "$branch"
-          body="Point the acp formula at $version. Checksums and build provenance were verified. Close and reopen this pull request to run CI."
-          if ! gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="acp $version" -f head="$branch" -f base=master -f body="$body" >/dev/null; then
-            echo "::error::Branch $branch is pushed, but Actions may not open pull requests here. Open it: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/master...$branch?expand=1"
-            exit 1
-          fi
+            commit -q -m "chore(acp): bump to $version" Formula/acp.rb
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Install and test it
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew tap "$TAP" "$GITHUB_WORKSPACE"
+          brew trust "$TAP"
+          brew style "$TAP/acp"
+          brew audit "$TAP/acp"
+          brew install "$TAP/acp"
+          brew test "$TAP/acp"
+      - name: Publish
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q origin HEAD:master
+          gh workflow run ci.yml --ref master
