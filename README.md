@@ -33,7 +33,7 @@ brew untap krafterlabs/tap
 
 ## Publish a new release
 
-The `sync-acp` workflow checks the latest [agent-control-plane release](https://github.com/krafterlabs/agent-control-plane/releases/latest) every six hours, verifies checksums and build provenance, installs and tests it on Linux, and pushes `Formula/acp.rb` to `master`. CI then runs on macOS and Linux. Nothing to merge; run it from the Actions tab to publish at once. A failed run publishes nothing.
+The `sync-acp` workflow checks the latest [agent-control-plane release](https://github.com/krafterlabs/agent-control-plane/releases/latest) every six hours, verifies checksums and build provenance, installs and tests it on Linux, and commits `Formula/acp.rb` to `master` with a signed commit. CI then runs on macOS and Linux. Nothing to merge; run it from the Actions tab to publish at once. A failed run publishes nothing.
 
 For anything else, each release needs a change here by hand.
 
