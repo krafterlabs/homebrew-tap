@@ -14,23 +14,23 @@ class Acp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.45.0/acp_0.45.0_darwin_arm64.tar.gz"
-      sha256 "cc325b1615ac2643393820af162ab188115b1d5f935c63aca13b823258a7da29"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.46.0/acp_0.46.0_darwin_arm64.tar.gz"
+      sha256 "b365f5455a39f55e6607bc4f3f8d53845bde9cd9a17c4e3ecd97c7f9dd94b47f"
     end
     on_intel do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.45.0/acp_0.45.0_darwin_amd64.tar.gz"
-      sha256 "856e5228b9e6d3dc9689b3e6782e7b2f1d5c2f208edf35c37f0e8cdd293c5ecb"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.46.0/acp_0.46.0_darwin_amd64.tar.gz"
+      sha256 "a2199910f5a37f0a0b01c02d8b3184a99992bece9d39ce75f644c7fa85e0f6a0"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.45.0/acp_0.45.0_linux_arm64.tar.gz"
-      sha256 "0e1b9fc15333ebb0cedac43940ca41c75e53df6c0ba7874990ae8b2a2c2ee8cd"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.46.0/acp_0.46.0_linux_arm64.tar.gz"
+      sha256 "30bc84580717a6567fb192a18e2d4d201eedf135d59b4e7a2a14ed72ea81f246"
     end
     on_intel do
-      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.45.0/acp_0.45.0_linux_amd64.tar.gz"
-      sha256 "d75eebaab81f5ccc9c8a88322678249127361c51817dcb0b0b3fb4a40a22731c"
+      url "https://github.com/krafterlabs/agent-control-plane/releases/download/v0.46.0/acp_0.46.0_linux_amd64.tar.gz"
+      sha256 "18d46d2059484655d44247cb357ba1efd7370051d1dbc13661a018012545c051"
     end
   end
 
